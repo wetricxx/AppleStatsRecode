@@ -6,6 +6,10 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -13,6 +17,7 @@ import java.util.function.Consumer;
 public class AppleStatsScreen extends Screen {
     private final Screen parent;
     private final AppleStatsConfig config;
+    private ItemStack[] guiIcons;
 
     public AppleStatsScreen(Screen parent) {
         super(Component.literal("APPLESTATS — Настройки"));
@@ -22,25 +27,35 @@ public class AppleStatsScreen extends Screen {
 
     @Override
     protected void init() {
-        int leftX = this.width / 2 - 205;
-        int rightX = this.width / 2 + 5;
-        int colWidth = 200;
+        this.guiIcons = new ItemStack[] {
+                new ItemStack(Items.GOLDEN_APPLE),
+                new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),
+                new ItemStack(Items.COBWEB),
+                new ItemStack(Items.WATER_BUCKET),
+                new ItemStack(Items.LAVA_BUCKET),
+                PotionContents.createItemStack(Items.SPLASH_POTION, Potions.HEALING),
+                new ItemStack(Items.TOTEM_OF_UNDYING)
+        };
+
+        int leftX = this.width / 2 - 200;
+        int rightX = this.width / 2 + 10;
+        int colWidth = 195;
         int startY = 44;
         int stepY = 23;
 
-        addToggleButton(leftX, startY, colWidth, "🍎 Золотые яблоки",
+        addToggleButton(leftX, startY, colWidth, "Золотые яблоки",
                 () -> config.trackGoldenApples, v -> config.trackGoldenApples = v);
-        addToggleButton(leftX, startY + stepY, colWidth, "✨ Зачарованные яблоки",
+        addToggleButton(leftX, startY + stepY, colWidth, "Зачарованные яблоки",
                 () -> config.trackEnchantedApples, v -> config.trackEnchantedApples = v);
-        addToggleButton(leftX, startY + stepY * 2, colWidth, "🕸 Паутина",
+        addToggleButton(leftX, startY + stepY * 2, colWidth, "Паутина",
                 () -> config.trackCobweb, v -> config.trackCobweb = v);
-        addToggleButton(leftX, startY + stepY * 3, colWidth, "💧 Вода",
+        addToggleButton(leftX, startY + stepY * 3, colWidth, "Вода",
                 () -> config.trackWater, v -> config.trackWater = v);
-        addToggleButton(leftX, startY + stepY * 4, colWidth, "🔥 Лава",
+        addToggleButton(leftX, startY + stepY * 4, colWidth, "Лава",
                 () -> config.trackLava, v -> config.trackLava = v);
-        addToggleButton(leftX, startY + stepY * 5, colWidth, "🧪 Зелья",
+        addToggleButton(leftX, startY + stepY * 5, colWidth, "Зелья",
                 () -> config.trackPotions, v -> config.trackPotions = v);
-        addToggleButton(leftX, startY + stepY * 6, colWidth, "☠ Тотемы",
+        addToggleButton(leftX, startY + stepY * 6, colWidth, "Тотемы",
                 () -> config.trackTotems, v -> config.trackTotems = v);
 
         this.addRenderableWidget(Button.builder(
@@ -144,9 +159,18 @@ public class AppleStatsScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
         graphics.text(this.font, Component.literal("§7ПРЕДМЕТЫ ДЛЯ ОТСЛЕЖИВАНИЯ"),
-                this.width / 2 - 205, 30, 0xFFAAAAAA);
+                this.width / 2 - 200, 30, 0xFFAAAAAA);
         graphics.text(this.font, Component.literal("§7ВНЕШНИЙ ВИД"),
-                this.width / 2 + 5, 30, 0xFFAAAAAA);
+                this.width / 2 + 10, 30, 0xFFAAAAAA);
+
+        if (this.guiIcons != null) {
+            int iconX = this.width / 2 - 220;
+            int startY = 46;
+            int stepY = 23;
+            for (int i = 0; i < this.guiIcons.length; i++) {
+                graphics.item(this.guiIcons[i], iconX, startY + stepY * i);
+            }
+        }
     }
 
     @Override
