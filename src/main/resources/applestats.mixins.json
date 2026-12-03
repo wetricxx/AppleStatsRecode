@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.applestats.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "LivingEntityMixin"
+  ],
+  "client": [
+    "ClientLivingEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

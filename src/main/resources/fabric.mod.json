@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "applestats",
+  "version": "${version}",
+  "name": "AppleStats",
+  "description": "Per-player PvP consumable and utility usage statistics above player nametags.",
+  "authors": ["AppleStats Team"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.applestats.AppleStats"
+    ],
+    "client": [
+      "com.applestats.client.AppleStatsClient"
+    ],
+    "modmenu": [
+      "com.applestats.client.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "applestats.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
