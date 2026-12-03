@@ -87,6 +87,14 @@ public final class AppleStatsClient implements ClientModInitializer {
         CLIENT_STATS.compute(uuid, (id, current) -> updater.apply(current == null ? PlayerPvpStats.EMPTY : current));
     }
 
+    public static void decrementWater(UUID uuid) {
+        CLIENT_STATS.computeIfPresent(uuid, (id, current) -> current.decWater());
+    }
+
+    public static void decrementLava(UUID uuid) {
+        CLIENT_STATS.computeIfPresent(uuid, (id, current) -> current.decLava());
+    }
+
     public static void resetClientStat(UUID uuid) {
         CLIENT_STATS.put(uuid, PlayerPvpStats.EMPTY);
     }
