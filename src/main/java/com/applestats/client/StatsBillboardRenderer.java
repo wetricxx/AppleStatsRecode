@@ -9,10 +9,18 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
@@ -20,10 +28,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class StatsBillboardRenderer {
-    private record BillboardEntry(double x, double y, double z, String text, int textColor, int bgColor) {}
+    private static final float TEXT_SCALE = 0.025f;
+    private static final float ICON_PX = 10.0f;
+    private static final float ICON_GAP_PX = 1.5f;
+    private static final float ITEM_GAP_PX = 5.0f;
+
+    private record StatBadge(ItemStackRenderState itemState, String countText, float textWidthPx) {}
+    private record BillboardEntry(double x, double y, double z, List<StatBadge> badges, int textColor) {}
 
     private static final RenderStateDataKey<List<BillboardEntry>> BILLBOARDS_KEY =
             RenderStateDataKey.create(() -> "applestats:billboards");
+
+    private static ItemStack[] iconTemplates;
+
+    private static ItemStack[] getIconTemplates() {
+        if (iconTemplates == null) {
+            iconTemplates = new ItemStack[] {
+                    new ItemStack(Items.GOLDEN_APPLE),
+                    new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),
+                    new ItemStack(Items.COBWEB),
+                    new ItemStack(Items.WATER_BUCKET),
+                    new ItemStack(Items.LAVA_BUCKET),
+                    PotionContents.createItemStack(Items.SPLASH_POTION, Potions.HEALING),
+                    new ItemStack(Items.TOTEM_OF_UNDYING)
+            };
+        }
+        return iconTemplates;
+    }
 
     public static void extract(LevelExtractionContext context) {
         Minecraft client = Minecraft.getInstance();
@@ -32,9 +63,11 @@ public final class StatsBillboardRenderer {
         AppleStatsConfig cfg = AppleStatsClient.CONFIG;
         double maxDistSq = (double) cfg.renderDistance * cfg.renderDistance;
         float partialTick = context.deltaTracker().getGameTimeDeltaPartialTick(true);
-
-        int bgColor = (int) (client.options.getBackgroundOpacity(0.25f) * 255.0f) << 24;
         int textColor = 0xFF000000 | cfg.textColor.hex;
+
+        Font font = client.font;
+        ItemModelResolver resolver = client.getItemModelResolver();
+        ItemStack[] icons = getIconTemplates();
 
         List<BillboardEntry> entries = new ArrayList<>();
         for (Player target : context.level().players()) {
@@ -45,21 +78,48 @@ public final class StatsBillboardRenderer {
             if (!isSelf && !cfg.showEnemies) continue;
             if (target.distanceToSqr(client.player) > maxDistSq) continue;
 
-            PlayerPvpStats stats = AppleStatsClient.getStats(target.getUUID());
-            String formatted = buildStatsLine(stats, cfg);
-            if (formatted.isEmpty()) continue;
+            PlayerPvpStats s = AppleStatsClient.getStats(target.getUUID());
+            List<StatBadge> badges = new ArrayList<>(7);
+
+            addBadgeIfActive(badges, cfg.trackGoldenApples, s.goldenApples(), icons[0], resolver, context, font);
+            addBadgeIfActive(badges, cfg.trackEnchantedApples, s.enchantedApples(), icons[1], resolver, context, font);
+            addBadgeIfActive(badges, cfg.trackCobweb, s.cobwebs(), icons[2], resolver, context, font);
+            addBadgeIfActive(badges, cfg.trackWater, s.waterBuckets(), icons[3], resolver, context, font);
+            addBadgeIfActive(badges, cfg.trackLava, s.lavaBuckets(), icons[4], resolver, context, font);
+            addBadgeIfActive(badges, cfg.trackPotions, s.potions(), icons[5], resolver, context, font);
+            addBadgeIfActive(badges, cfg.trackTotems, s.totems(), icons[6], resolver, context, font);
+
+            if (badges.isEmpty()) continue;
 
             Vec3 pos = target.getPosition(partialTick);
             entries.add(new BillboardEntry(
                     pos.x,
-                    pos.y + target.getBbHeight() + 0.55 + cfg.position.yOffset,
+                    pos.y + target.getBbHeight() + 0.58 + cfg.position.yOffset,
                     pos.z,
-                    formatted,
-                    textColor,
-                    bgColor
+                    badges,
+                    textColor
             ));
         }
         context.levelState().setData(BILLBOARDS_KEY, entries);
+    }
+
+    private static void addBadgeIfActive(
+            List<StatBadge> out,
+            boolean enabled,
+            int count,
+            ItemStack iconStack,
+            ItemModelResolver resolver,
+            LevelExtractionContext context,
+            Font font
+    ) {
+        if (!enabled || count <= 0) return;
+
+        ItemStackRenderState itemState = new ItemStackRenderState();
+        resolver.updateForTopItem(itemState, iconStack, ItemDisplayContext.FIXED, context.level(), null, 0);
+
+        String countText = String.valueOf(count);
+        float textWidth = font.width(countText);
+        out.add(new StatBadge(itemState, countText, textWidth));
     }
 
     public static void submit(LevelRenderContext context) {
@@ -70,42 +130,52 @@ public final class StatsBillboardRenderer {
         Quaternionf cameraRot = context.levelState().cameraRenderState.orientation;
         PoseStack poseStack = context.poseStack();
         SubmitNodeCollector collector = context.submitNodeCollector();
-        Font font = Minecraft.getInstance().font;
 
         for (BillboardEntry entry : entries) {
+            List<StatBadge> badges = entry.badges();
+            float totalWidthPx = 0.0f;
+            for (int i = 0; i < badges.size(); i++) {
+                if (i > 0) totalWidthPx += ITEM_GAP_PX;
+                totalWidthPx += ICON_PX + ICON_GAP_PX + badges.get(i).textWidthPx();
+            }
+
             poseStack.pushPose();
             poseStack.translate(entry.x() - cameraPos.x, entry.y() - cameraPos.y, entry.z() - cameraPos.z);
             poseStack.mulPose(cameraRot);
-            poseStack.scale(0.025f, -0.025f, 0.025f);
 
-            FormattedCharSequence seq = Component.literal(entry.text()).getVisualOrderText();
-            float x = -font.width(seq) / 2.0f;
+            float cursorPx = -totalWidthPx / 2.0f;
+            for (StatBadge badge : badges) {
+                float iconCenterPx = cursorPx + ICON_PX / 2.0f;
+                float textStartPx = cursorPx + ICON_PX + ICON_GAP_PX;
 
-            collector.submitText(
-                    poseStack,
-                    x,
-                    0.0f,
-                    seq,
-                    false,
-                    Font.DisplayMode.NORMAL,
-                    LightCoordsUtil.FULL_BRIGHT,
-                    entry.textColor(),
-                    entry.bgColor(),
-                    0
-            );
+                poseStack.pushPose();
+                poseStack.translate(iconCenterPx * TEXT_SCALE, 0.0f, 0.0f);
+                float iconScale = ICON_PX * TEXT_SCALE;
+                poseStack.scale(iconScale, iconScale, 0.02f);
+                badge.itemState().submit(poseStack, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+                poseStack.popPose();
+
+                poseStack.pushPose();
+                poseStack.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
+                FormattedCharSequence seq = Component.literal(badge.countText()).getVisualOrderText();
+                collector.submitText(
+                        poseStack,
+                        textStartPx,
+                        -4.0f,
+                        seq,
+                        true,
+                        Font.DisplayMode.NORMAL,
+                        LightCoordsUtil.FULL_BRIGHT,
+                        entry.textColor(),
+                        0,
+                        0
+                );
+                poseStack.popPose();
+
+                cursorPx += ICON_PX + ICON_GAP_PX + badge.textWidthPx() + ITEM_GAP_PX;
+            }
+
             poseStack.popPose();
         }
-    }
-
-    private static String buildStatsLine(PlayerPvpStats s, AppleStatsConfig cfg) {
-        List<String> parts = new ArrayList<>(7);
-        if (cfg.trackGoldenApples && s.goldenApples() > 0) parts.add("\uD83C\uDF4E" + s.goldenApples());
-        if (cfg.trackEnchantedApples && s.enchantedApples() > 0) parts.add("\u2728" + s.enchantedApples());
-        if (cfg.trackCobweb && s.cobwebs() > 0) parts.add("\uD83D\uDD78" + s.cobwebs());
-        if (cfg.trackWater && s.waterBuckets() > 0) parts.add("\uD83D\uDCA7" + s.waterBuckets());
-        if (cfg.trackLava && s.lavaBuckets() > 0) parts.add("\uD83D\uDD25" + s.lavaBuckets());
-        if (cfg.trackPotions && s.potions() > 0) parts.add("\uD83E\uDDEA" + s.potions());
-        if (cfg.trackTotems && s.totems() > 0) parts.add("\u2620" + s.totems());
-        return String.join(" ", parts);
     }
 }
