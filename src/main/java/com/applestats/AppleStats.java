@@ -104,9 +104,12 @@ public final class AppleStats implements ModInitializer {
                 dispatcher.register(Commands.literal("applestats")
                         .then(Commands.literal("reset")
                                 .executes(ctx -> {
-                                    ServerPlayer player = ctx.getSource().getPlayerOrThrow();
+                                    ServerPlayer player = ctx.getSource().getPlayer();
+                                    if (player == null) {
+                                        return 0;
+                                    }
                                     resetStats(player);
-                                    ctx.getSource().sendSuccess(() -> Component.literal("\u00A7a[AppleStats] \u0412\u0430\u0448\u0430 \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0441\u0431\u0440\u043E\u0448\u0435\u043D\u0430."), false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("§a[AppleStats] Ваша статистика сброшена."), false);
                                     return 1;
                                 })
                                 .then(Commands.argument("target", EntityArgument.player())
@@ -114,7 +117,7 @@ public final class AppleStats implements ModInitializer {
                                         .executes(ctx -> {
                                             ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
                                             resetStats(target);
-                                            ctx.getSource().sendSuccess(() -> Component.literal("\u00A7a[AppleStats] \u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438\u0433\u0440\u043E\u043A\u0430 " + target.getName().getString() + " \u0441\u0431\u0440\u043E\u0448\u0435\u043D\u0430."), true);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§a[AppleStats] Статистика игрока " + target.getName().getString() + " сброшена."), true);
                                             return 1;
                                         })
                                 )
