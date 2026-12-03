@@ -51,8 +51,20 @@ public record PlayerPvpStats(
         return new PlayerPvpStats(goldenApples, enchantedApples, cobwebs, waterBuckets + 1, lavaBuckets, potions, totems);
     }
 
+    public PlayerPvpStats decWater() {
+        return waterBuckets > 0
+                ? new PlayerPvpStats(goldenApples, enchantedApples, cobwebs, waterBuckets - 1, lavaBuckets, potions, totems)
+                : this;
+    }
+
     public PlayerPvpStats incLava() {
         return new PlayerPvpStats(goldenApples, enchantedApples, cobwebs, waterBuckets, lavaBuckets + 1, potions, totems);
+    }
+
+    public PlayerPvpStats decLava() {
+        return lavaBuckets > 0
+                ? new PlayerPvpStats(goldenApples, enchantedApples, cobwebs, waterBuckets, lavaBuckets - 1, potions, totems)
+                : this;
     }
 
     public PlayerPvpStats incPotion() {
