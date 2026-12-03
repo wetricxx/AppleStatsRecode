@@ -15,7 +15,7 @@ public class AppleStatsScreen extends Screen {
     private final AppleStatsConfig config;
 
     public AppleStatsScreen(Screen parent) {
-        super(Component.literal("APPLESTATS \u2014 \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"));
+        super(Component.literal("APPLESTATS — Настройки"));
         this.parent = parent;
         this.config = AppleStatsClient.CONFIG;
     }
@@ -28,45 +28,45 @@ public class AppleStatsScreen extends Screen {
         int startY = 44;
         int stepY = 23;
 
-        addToggleButton(leftX, startY, colWidth, "\uD83C\uDF4E \u0417\u043E\u043B\u043E\u0442\u044B\u0435 \u044F\u0431\u043B\u043E\u043A\u0438",
+        addToggleButton(leftX, startY, colWidth, "🍎 Золотые яблоки",
                 () -> config.trackGoldenApples, v -> config.trackGoldenApples = v);
-        addToggleButton(leftX, startY + stepY, colWidth, "\u2728 \u0417\u0430\u0447\u0430\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u044F\u0431\u043B\u043E\u043A\u0438",
+        addToggleButton(leftX, startY + stepY, colWidth, "✨ Зачарованные яблоки",
                 () -> config.trackEnchantedApples, v -> config.trackEnchantedApples = v);
-        addToggleButton(leftX, startY + stepY * 2, colWidth, "\uD83D\uDD78 \u041F\u0430\u0443\u0442\u0438\u043D\u0430",
+        addToggleButton(leftX, startY + stepY * 2, colWidth, "🕸 Паутина",
                 () -> config.trackCobweb, v -> config.trackCobweb = v);
-        addToggleButton(leftX, startY + stepY * 3, colWidth, "\uD83D\uDCA7 \u0412\u043E\u0434\u0430",
+        addToggleButton(leftX, startY + stepY * 3, colWidth, "💧 Вода",
                 () -> config.trackWater, v -> config.trackWater = v);
-        addToggleButton(leftX, startY + stepY * 4, colWidth, "\uD83D\uDD25 \u041B\u0430\u0432\u0430",
+        addToggleButton(leftX, startY + stepY * 4, colWidth, "🔥 Лава",
                 () -> config.trackLava, v -> config.trackLava = v);
-        addToggleButton(leftX, startY + stepY * 5, colWidth, "\uD83E\uDDEA \u0417\u0435\u043B\u044C\u044F",
+        addToggleButton(leftX, startY + stepY * 5, colWidth, "🧪 Зелья",
                 () -> config.trackPotions, v -> config.trackPotions = v);
-        addToggleButton(leftX, startY + stepY * 6, colWidth, "\u2620 \u0422\u043E\u0442\u0435\u043C\u044B",
+        addToggleButton(leftX, startY + stepY * 6, colWidth, "☠ Тотемы",
                 () -> config.trackTotems, v -> config.trackTotems = v);
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("\u0426\u0432\u0435\u0442 \u0442\u0435\u043A\u0441\u0442\u0430: " + config.textColor.label),
+                Component.literal("Цвет текста: " + config.textColor.label),
                 btn -> {
                     config.textColor = config.textColor.next();
-                    btn.setMessage(Component.literal("\u0426\u0432\u0435\u0442 \u0442\u0435\u043A\u0441\u0442\u0430: " + config.textColor.label));
+                    btn.setMessage(Component.literal("Цвет текста: " + config.textColor.label));
                 }
         ).bounds(rightX, startY, colWidth, 20).build());
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("\u0420\u0430\u0441\u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u0435: " + config.position.label),
+                Component.literal("Расположение: " + config.position.label),
                 btn -> {
                     config.position = config.position.next();
-                    btn.setMessage(Component.literal("\u0420\u0430\u0441\u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u0435: " + config.position.label));
+                    btn.setMessage(Component.literal("Расположение: " + config.position.label));
                 }
         ).bounds(rightX, startY + stepY, colWidth, 20).build());
 
         this.addRenderableWidget(new AbstractSliderButton(
                 rightX, startY + stepY * 2, colWidth, 20,
-                Component.literal("\u0414\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C: " + formatDistance(config.renderDistance)),
+                Component.literal("Дальность: " + formatDistance(config.renderDistance)),
                 (config.renderDistance - 8) / 120.0
         ) {
             @Override
             protected void updateMessage() {
-                setMessage(Component.literal("\u0414\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C: " + formatDistance(config.renderDistance)));
+                setMessage(Component.literal("Дальность: " + formatDistance(config.renderDistance)));
             }
 
             @Override
@@ -75,25 +75,25 @@ public class AppleStatsScreen extends Screen {
             }
         });
 
-        addYesNoButton(rightX, startY + stepY * 3, colWidth, "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0441\u0435\u0431\u044F",
+        addYesNoButton(rightX, startY + stepY * 3, colWidth, "Показывать себя",
                 () -> config.showSelf, v -> config.showSelf = v);
-        addYesNoButton(rightX, startY + stepY * 4, colWidth, "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0443 \u043F\u0440\u043E\u0442\u0438\u0432\u043D\u0438\u043A\u0430",
+        addYesNoButton(rightX, startY + stepY * 4, colWidth, "Показывать у противника",
                 () -> config.showEnemies, v -> config.showEnemies = v);
-        addToggleButton(rightX, startY + stepY * 5, colWidth, "\u0411\u0435\u0437 \u0441\u0435\u0440\u0432\u0435\u0440\u0430",
+        addToggleButton(rightX, startY + stepY * 5, colWidth, "Без сервера",
                 () -> config.clientFallback, v -> config.clientFallback = v);
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443"),
+                Component.literal("Сбросить статистику"),
                 btn -> {
                     AppleStatsClient.clearAllStats();
                     if (this.minecraft != null && this.minecraft.player != null) {
-                        this.minecraft.player.sendSystemMessage(Component.literal("\u00A7a[AppleStats] \u0412\u0441\u044F \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0441\u0431\u0440\u043E\u0448\u0435\u043D\u0430."));
+                        this.minecraft.player.sendSystemMessage(Component.literal("§a[AppleStats] Вся локальная статистика сброшена."));
                     }
                 }
         ).bounds(rightX, startY + stepY * 6, colWidth, 20).build());
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("\u0413\u043E\u0442\u043E\u0432\u043E"),
+                Component.literal("Готово"),
                 btn -> this.onClose()
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -123,29 +123,29 @@ public class AppleStatsScreen extends Screen {
     }
 
     private static Component formatOnOff(String label, boolean state) {
-        return Component.literal(label + ": " + (state ? "\u00A7a\u0412\u043A\u043B." : "\u00A7c\u0412\u044B\u043A\u043B."));
+        return Component.literal(label + ": " + (state ? "§aВкл." : "§cВыкл."));
     }
 
     private static Component formatYesNo(String label, boolean state) {
-        return Component.literal(label + ": " + (state ? "\u00A7a\u0414\u0430" : "\u00A7c\u041D\u0435\u0442"));
+        return Component.literal(label + ": " + (state ? "§aДа" : "§cНет"));
     }
 
     private static String formatDistance(int blocks) {
         int mod100 = blocks % 100;
         int mod10 = blocks % 10;
-        if (mod100 > 10 && mod100 < 20) return blocks + " \u0431\u043B\u043E\u043A\u043E\u0432";
-        if (mod10 == 1) return blocks + " \u0431\u043B\u043E\u043A";
-        if (mod10 >= 2 && mod10 <= 4) return blocks + " \u0431\u043B\u043E\u043A\u0430";
-        return blocks + " \u0431\u043B\u043E\u043A\u043E\u0432";
+        if (mod100 > 10 && mod100 < 20) return blocks + " блоков";
+        if (mod10 == 1) return blocks + " блок";
+        if (mod10 >= 2 && mod10 <= 4) return blocks + " блока";
+        return blocks + " блоков";
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
-        graphics.text(this.font, Component.literal("\u00A77\u041F\u0420\u0415\u0414\u041C\u0415\u0422\u042B \u0414\u041B\u042F \u041E\u0422\u0421\u041B\u0415\u0416\u0418\u0412\u0410\u041D\u0418\u042F"),
+        graphics.text(this.font, Component.literal("§7ПРЕДМЕТЫ ДЛЯ ОТСЛЕЖИВАНИЯ"),
                 this.width / 2 - 205, 30, 0xFFAAAAAA);
-        graphics.text(this.font, Component.literal("\u00A77\u0412\u041D\u0415\u0428\u041D\u0418\u0419 \u0412\u0418\u0414"),
+        graphics.text(this.font, Component.literal("§7ВНЕШНИЙ ВИД"),
                 this.width / 2 + 5, 30, 0xFFAAAAAA);
     }
 
@@ -153,7 +153,7 @@ public class AppleStatsScreen extends Screen {
     public void onClose() {
         config.save();
         if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }
     }
 }
